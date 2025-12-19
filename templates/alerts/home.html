@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Alertas · Parque Seguro{% endblock %}
+
+{% block content %}
+<div class="card card--flush">
+  <!-- Encabezado y filtros -->
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <h1 class="title">Alertas</h1>
+      <span class="badge badge--ok">Sistema de Seguridad Activo</span>
+    </div>
+    <div class="toolbar__right">
+      <form method="get" action="{% url 'alerts:home' %}">
+        <select name="status" class="input select" onchange="this.form.submit()">
+          <option value="">Todas</option>
+          <option value="open" {% if status == 'open' %}selected{% endif %}>Abiertas</option>
+          <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>En proceso</option>
+          <option value="closed" {% if status == 'closed' %}selected{% endif %}>Cerradas</option>
+        </select>
+      </form>
+      <a class="btn" href="{% url 'alerts:new' %}">Reportar Alerta</a>
+    </div>
+  </div>
+
+  <!-- Layout: Sidebar + Mapa -->
+  <div class="layout">
+    <!-- Sidebar tel. de emergencia -->
+    <aside class="sidebar">
+      <div class="emerg-header">
+        <div class="emerg-dot"></div>
+        <span>Números de Emergencia</span>
+      </div>
+      <ul class="emerg-list">
+        <li><a class="emerg-item" href="tel:132">
+          <div class="emerg-icon">🚒</div>
+          <div class="emerg-text">
+            <div class="emerg-name">Bomberos</div>
+            <div class="emerg-phone">132</div>
+          </div>
+        </a></li>
+        <li><a class="emerg-item" href="tel:133">
+          <div class="emerg-icon">👮</div>
+          <div class="emerg-text">
+            <div class="emerg-name">Carabineros</div>
+            <div class="emerg-phone">133</div>
+          </div>
+        </a></li>
+        <li><a class="emerg-item" href="tel:131">
+          <div class="emerg-icon">🚑</div>
+          <div class="emerg-text">
+            <div class="emerg-name">SAMU</div>
+            <div class="emerg-phone">131</div>
+          </div>
+        </a></li>
+        <li><a class="emerg-item" href="tel:+56227308000">
+          <div class="emerg-icon">🌲</div>
+          <div class="emerg-text">
+            <div class="emerg-name">Guardabosques</div>
+            <div class="emerg-phone">+56 2 2730 8000</div>
+          </div>
+        </a></li>
+      </ul>
+
+      <div class="sos-card">
+        <div class="sos-title">Emergencia</div>
+        <a class="sos-btn" href="tel:132">SOS</a>
+        <p class="sos-hint">Usa SOS sólo si hay riesgo vital o incendio activo.</p>
+      </div>
+    </aside>
+
+    <!-- Mapa -->
+    <section class="map-wrap">
+      <div id="map" class="map"></div>
+      <div class="map-legend">
+        <span class="dot dot--open"></span> Abierta
+        <span class="dot dot--progress" style="margin-left:10px"></span> En proceso
+        <span class="dot dot--closed" style="margin-left:10px"></span> Cerrada
+      </div>
+    </section>
+  </div>
+
+  <!-- Listado de alertas (bajo el mapa) -->
+  <div class="list-wrap">
+    {% if alerts %}
+      <div class="grid">
+        {% for a in alerts %}
+          <div class="card">
+            <h3 style="margin:0 0 6px">{{ a.title }}</h3>
+            <p style="margin:0 0 6px">{{ a.description|default:"(Sin descripción)" }}</p>
+            <p class="meta">
+              <span>Lat/Lng: {{ a.lat }}, {{ a.lng }}</span> ·
+              <span>Estado: {{ a.get_status_display }}</span> ·
+              <span>Por: {{ a.created_by.username }}</span> ·
+              <span>{{ a.created_at|date:"d/m/Y H:i" }}</span>
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card" style="margin-top:12px"><p>No hay alertas para el filtro actual.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  const map = L.map('map', { zoomControl: true }).setView([-33.4489, -70.6693], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+
+  const iconColors = {
+    open:     '#ff7b00',
+    in_progress: '#ffd000',
+    closed:   '#2fbf71'
+  };
+
+  function markerIcon(color){
+    const svg = encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="30" height="42" viewBox="0 0 30 42">
+        <g fill="none" fill-rule="evenodd">
+          <path d="M15 0c8.284 0 15 6.716 15 15 0 10.5-15 27-15 27S0 25.5 0 15C0 6.716 6.716 0 15 0z" fill="${color}" />
+          <circle cx="15" cy="15" r="6.5" fill="#0b1f14" opacity=".9" />
+        </g>
+      </svg>`);
+    return L.icon({
+      iconUrl: 'data:image/svg+xml;charset=UTF-8,' + svg,
+      iconSize: [30, 42],
+      iconAnchor: [15, 40],
+      popupAnchor: [0, -36]
+    });
+  }
+
+  const url = new URL("{% url 'alerts:geojson' %}", window.location.origin);
+  {% if status %} url.searchParams.set('status', '{{ status }}'); {% endif %}
+
+  fetch(url).then(r => r.json()).then(geo => {
+    const layer = L.geoJSON(geo, {
+      pointToLayer: (feature, latlng) => {
+        const st = feature.properties.status_value;
+        return L.marker(latlng, { icon: markerIcon(iconColors[st] || '#2fbf71') });
+      },
+      onEachFeature: (feature, mk) => {
+        const p = feature.properties;
+        mk.bindPopup(`
+          <div class="popup">
+            <strong>${p.title}</strong><br/>
+            <small>${p.created_at} · ${p.created_by}</small><br/>
+            <span class="tag tag--${p.status_value}">${p.status}</span>
+            <p style="margin:6px 0 0">${p.description || ''}</p>
+          </div>
+        `);
+      }
+    }).addTo(map);
+
+    try {
+      const b = layer.getBounds();
+      if (b.isValid()) map.fitBounds(b.pad(0.2));
+    } catch(e){}
+  }).catch(console.error);
+})();
+</script>
+{% endblock %}

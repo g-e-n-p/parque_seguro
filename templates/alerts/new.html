@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Crear alerta · Parque Seguro{% endblock %}
+
+{% block content %}
+<div class="card card--flush">
+  <div class="toolbar">
+    <div class="toolbar__left">
+      <h1 class="title">Crear alerta</h1>
+    </div>
+  </div>
+
+  <div class="create-layout">
+    <!-- MAPA -->
+    <section class="map-wrap map-wrap--create">
+      <p class="muted" style="margin:0 0 8px">Haz click en el mapa para seleccionar ubicación. Luego completa el formulario.</p>
+      <div id="map-create" class="map map--create"></div>
+    </section>
+
+    <!-- FORM -->
+    <section class="card" style="margin:0">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="grid">
+          <label>Título
+            <input class="input" type="text" name="title" value="{{ form.title.value|default:'' }}" placeholder="Título de la alerta" required>
+          </label>
+
+          <label>Descripción
+            <textarea class="input" name="description" rows="3" placeholder="Describe la situación">{{ form.description.value|default:'' }}</textarea>
+          </label>
+
+          <div class="grid grid--2">
+            <label>Latitud
+              <input class="input" id="id_lat" type="number" step="0.000001" name="lat" value="{{ form.lat.value|default:'' }}" required>
+            </label>
+            <label>Longitud
+              <input class="input" id="id_lng" type="number" step="0.000001" name="lng" value="{{ form.lng.value|default:'' }}" required>
+            </label>
+          </div>
+
+          <label>Estado
+            {{ form.status }}
+          </label>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:12px">
+          <button class="btn" type="submit">Guardar</button>
+          <a class="btn btn--small" href="{% url 'alerts:home' %}">Cancelar</a>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+  const latInput = document.getElementById('id_lat');
+  const lngInput = document.getElementById('id_lng');
+
+  // Centra por defecto en Stgo; si hay valores en el form (reintento), úsalos
+  const initLat = parseFloat(latInput.value) || -33.4489;
+  const initLng = parseFloat(lngInput.value) || -70.6693;
+  const map = L.map('map-create').setView([initLat, initLng], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+
+  let marker = null;
+  function place(latlng){
+    if (marker) marker.setLatLng(latlng);
+    else marker = L.marker(latlng).addTo(map);
+    latInput.value = latlng.lat.toFixed(6);
+    lngInput.value = latlng.lng.toFixed(6);
+  }
+
+  // Si ya venía con coordenadas, muestra marcador
+  if (!isNaN(initLat) && !isNaN(initLng)) {
+    place({lat:initLat, lng:initLng});
+  }
+
+  map.on('click', (e)=> place(e.latlng));
+
+  // Arregla mapas cuando el contenedor cambia de tamaño
+  setTimeout(()=> map.invalidateSize(), 0);
+})();
+</script>
+{% endblock %}

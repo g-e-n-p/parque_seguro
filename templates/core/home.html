@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Parque Seguro{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:18px">
+  <div class="section-header">
+    <div class="section-title">
+      <div class="badge badge--info">Descripción del Cerro</div>
+      <h1>Bienvenido</h1>
+      <p class="muted">UI verde con bordes redondeados. Módulo de alertas con mapa en tiempo real.</p>
+    </div>
+    <div>
+      <a class="btn" href="{% url 'alerts:new' %}">Reportar Alerta</a>
+    </div>
+  </div>
+
+  <div class="grid grid--2">
+    <div class="card card--muted">
+      <h3>Información General</h3>
+      <p>Este entorno muestra un ejemplo de panel para cerro o parque urbano: condiciones, riesgo e indicadores.</p>
+      <h3>Flora y Fauna</h3>
+      <p>Resumen breve del ecosistema, especies endémicas y recomendaciones de cuidado.</p>
+    </div>
+
+    <div class="card card--muted">
+      <h3>Condiciones Actuales</h3>
+      <ul class="kv">
+        <li><span>Viento</span><b>Suave</b></li>
+        <li><span>Temperatura</span><b>20°C</b></li>
+        <li><span>Humedad</span><b>41%</b></li>
+      </ul>
+      <div class="meter">
+        <div class="meter__label">Nivel de Riesgo de Incendio</div>
+        <div class="meter__bar"><span style="width:60%"></span></div>
+        <div class="meter__hint">Medio</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid--4 kpis">
+    <div class="kpi"><div class="kpi__num">722</div><div class="kpi__lbl">Visitas</div></div>
+    <div class="kpi"><div class="kpi__num">12</div><div class="kpi__lbl">Sensores</div></div>
+    <div class="kpi"><div class="kpi__num">5</div><div class="kpi__lbl">Alertas</div></div>
+    <div class="kpi"><div class="kpi__num">24/7</div><div class="kpi__lbl">Monitoreo</div></div>
+  </div>
+
+  <div class="card card--success">
+    <h3>Recomendaciones para Visitantes</h3>
+    <ul class="list">
+      <li>Respeta la zona de exclusión y sigue la señalética.</li>
+      <li>No arrojes colillas ni residuos.</li>
+      <li>Usa senderos autorizados.</li>
+      <li>Reporta situaciones inusuales con el botón de “Reportar Alerta”.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

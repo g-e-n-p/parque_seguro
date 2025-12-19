@@ -1,0 +1,60 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Parque Seguro{% endblock %}</title>
+
+  <!-- Fuente (opcional) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="nav__inner">
+      <div class="brand">
+        <div class="brand__logo">🟢</div>
+        <a href="{% url 'core:home' %}" class="brand__name">Parque Seguro</a>
+      </div>
+      <nav class="nav__links">
+        <a href="{% url 'alerts:home' %}">Mapa</a>
+        <a href="{% url 'alerts:home' %}?status=">Emergencias</a>
+        <a href="#">Información</a>
+        <a class="btn btn--small" href="{% url 'alerts:new' %}">Reportar Alerta</a>
+      </nav>
+      <div class="nav__auth">
+        {% if user.is_authenticated %}
+          <span class="user">Hola, {{ user.username }}</span>
+          <a class="link" href="{% url 'accounts:logout' %}">Salir</a>
+        {% else %}
+          <a class="link" href="{% url 'accounts:login' %}">Ingresar</a>
+          <a class="btn btn--small" href="{% url 'accounts:register' %}">Crear cuenta</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Mensajes -->
+  {% if messages %}
+    <div class="container">
+      {% for m in messages %}
+        <div class="alert {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Contenido -->
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

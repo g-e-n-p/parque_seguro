@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load form_extras %}
+{% block title %}Login · Parque Seguro{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card" style="max-width:520px; margin:auto">
+    <h1>Iniciar sesión</h1>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <label class="label">Usuario</label>
+      {{ form.username|add_class:"input" }}
+      {% for e in form.username.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      <label class="label">Contraseña</label>
+      {{ form.password|add_class:"password" }}
+      {% for e in form.password.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      {% if form.non_field_errors %}
+        {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
+      {% endif %}
+
+      <div style="display:flex; gap:10px; margin-top:6px">
+        <button class="btn" type="submit">Entrar</button>
+        <a class="btn btn-outline" href="{% url 'accounts:register' %}">Crear cuenta</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

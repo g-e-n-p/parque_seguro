@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load form_extras %}
+{% block title %}Registro · Parque Seguro{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="card" style="max-width:640px; margin:auto">
+    <h1>Crear cuenta</h1>
+    <form method="post" class="form" novalidate>
+      {% csrf_token %}
+      <label class="label">Nombre de usuario</label>
+      {{ form.username|add_class:"input" }}
+      {% for e in form.username.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      <label class="label">Correo</label>
+      {{ form.email|add_class:"input" }}
+      {% for e in form.email.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      <label class="label">Contraseña</label>
+      {{ form.password1|add_class:"password" }}
+      {% for e in form.password1.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      <label class="label">Repite tu contraseña</label>
+      {{ form.password2|add_class:"password" }}
+      {% for e in form.password2.errors %}<div class="error">{{ e }}</div>{% endfor %}
+
+      {% if form.non_field_errors %}
+        {% for e in form.non_field_errors %}<div class="error">{{ e }}</div>{% endfor %}
+      {% endif %}
+
+      <div style="display:flex; gap:10px; margin-top:6px">
+        <button class="btn" type="submit">Registrarme</button>
+        <a class="btn btn-outline" href="{% url 'accounts:login' %}">Ya tengo cuenta</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
